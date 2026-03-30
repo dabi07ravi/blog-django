@@ -1,0 +1,31 @@
+<h2>Comments</h2>
+
+{% for comment in comments %}
+    <p>
+        <b>{{ comment.user.username }}</b>: {{ comment.content }}
+    </p>
+
+    {% if comment.user == request.user %}
+        <a href="{% url 'edit_comment' comment.id %}">Edit</a>
+        <a href="{% url 'delete_comment' comment.id %}">Delete</a>
+    {% endif %}
+
+    <small>{{ comment.created_at }}</small>
+    <hr>
+{% empty %}
+    <p>No comments yet</p>
+{% endfor %}
+
+---
+
+{% if user.is_authenticated %}
+    <h3>Add Comment</h3>
+
+    <form method="POST" action="{% url 'add_comment' post.id %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Post Comment</button>
+    </form>
+{% else %}
+    <p><a href="/accounts/login/">Login</a> to comment</p>
+{% endif %}

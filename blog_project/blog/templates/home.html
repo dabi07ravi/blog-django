@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blog</title>
+</head>
+
+<body>
+
+    <h1>My Blog</h1>
+
+    <!-- 🔍 Search Bar -->
+    <form method="GET">
+        <input type="text" name="q" placeholder="Search..." value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <br>
+
+    <!-- ➕ Create Post -->
+    <a href="{% url 'create_post' %}">Create New Post</a>
+
+    <hr>
+
+    <!-- 📝 Posts List -->
+    {% for post in page_obj %}
+        <h2>
+            <a href="{% url 'post_detail' post.id %}">
+                {{ post.title }}
+            </a>
+        </h2>
+
+        <p>{{ post.content|truncatewords:20 }}</p>
+        <small>By {{ post.author.username }} | {{ post.created_at }}</small>
+
+        <hr>
+    {% empty %}
+        <p>No posts found</p>
+    {% endfor %}
+
+    <!-- 📄 Pagination -->
+    <div>
+        {% if page_obj.has_previous %}
+            <a href="?page=1&q={{ query }}">First</a>
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}">Previous</a>
+        {% endif %}
+
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ query }}">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}&q={{ query }}">Last</a>
+        {% endif %}
+    </div>
+
+    <br><br>
+
+    <!-- 🚪 Logout -->
+    <form action="{% url 'logout' %}" method="POST">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

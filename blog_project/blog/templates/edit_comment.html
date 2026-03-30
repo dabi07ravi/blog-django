@@ -1,0 +1,13 @@
+<h1>Edit Comment</h1>
+
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+    <textarea name="content">{{ comment.content }}</textarea><br><br>
+    <button type="submit">Update</button>
+</form>
+
+<a href="/">Back</a>
