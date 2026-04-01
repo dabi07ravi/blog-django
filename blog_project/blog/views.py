@@ -3,6 +3,12 @@ from .models import Post, Comment
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+from .serializers import PostSerializer
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import permission_classes
 
 
 
@@ -143,3 +149,48 @@ def delete_comment(request, id):
         return redirect('post_detail', id=post_id)
 
     return render(request, 'delete_comment.html', {'comment': comment})
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def post_list_create(request):
+
+    if request.method == 'GET':
+        posts = Post.objects.all().order_by('-created_at')
+        serializer = PostSerializer(posts, many=True)
+        return Response(serializer.data)
+
+    if request.method == 'POST':
+        serializer = PostSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save(author=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+from django.shortcuts import get_object_or_404
+
+@api_view(['GET', 'PUT', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def post_detail_api(request, id):
+
+    post = get_object_or_404(Post, id=id)
+
+    if request.method == 'GET':
+        serializer = PostSerializer(post)
+        return Response(serializer.data)
+
+    if request.method == 'PUT':
+        serializer = PostSerializer(post, data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'DELETE':
+        post.delete()
+        return Response({"message": "Deleted successfully"})
